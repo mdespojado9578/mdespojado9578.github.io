@@ -11,6 +11,6 @@ _flutter.buildConfig = {"engineRevision":"b61335bd3badf03f7ddff9bd143e2084da88de
 
 _flutter.loader.load({
   serviceWorkerSettings: {
-    serviceWorkerVersion: "3470345868"
+    serviceWorkerVersion: "4137506308"
   }
 });

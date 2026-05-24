@@ -24000,7 +24000,7 @@ UQ(a){return A.azY(a)},
 azY(a){var s=0,r=A.M(t.a),q,p=2,o=[],n,m,l,k,j,i,h
 var $async$UQ=A.N(function(b,c){if(b===1){o.push(c)
 s=p}while(true)switch(s){case 0:p=4
-l=A.hx("http://127.0.0.1:8000/analyze")
+l=A.hx("https://lexterfosho-urlens-api.hf.space/analyze")
 k=t.N
 j=A.ar(["Content-Type","application/json"],k,k)
 s=7
