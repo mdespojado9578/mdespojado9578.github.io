@@ -1048,57 +1048,127 @@ class _LandingPageState extends State<LandingPage>
       body: Stack(
         children: [
           MouseRegion(
-        onHover: (event) {
-          _mousePositionNotifier.value = Offset(
-            event.position.dx / size.width,
-            event.position.dy / size.height,
-          );
-        },
-        child: SingleChildScrollView(
-          controller: _pageScrollController,
-          child: Column(
-            children: [
-              // When no results: original full-screen layout with hero+stats flush
-              // When results: flexible layout that grows to fit
-              if (_scanResult == null && _scanError == null) ...[
-                SizedBox(
-                  height: size.height,
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: Stack(
-                          children: [
-                            _buildBackgroundPlaceholder(size),
-                            Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Colors.black.withOpacity(0.25),
-                                    Colors.black.withOpacity(0.60),
-                                    const Color(0xFF050F0E),
-                                  ],
-                                  stops: const [0.0, 0.7, 1.0],
+            onHover: (event) {
+              _mousePositionNotifier.value = Offset(
+                event.position.dx / size.width,
+                event.position.dy / size.height,
+              );
+            },
+            child: SingleChildScrollView(
+              controller: _pageScrollController,
+              child: Column(
+                children: [
+                  // When no results: original full-screen layout with hero+stats flush
+                  // When results: flexible layout that grows to fit
+                  if (_scanResult == null && _scanError == null) ...[
+                    SizedBox(
+                      height: size.height,
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: Stack(
+                              children: [
+                                _buildBackgroundPlaceholder(size),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.black.withOpacity(0.25),
+                                        Colors.black.withOpacity(0.60),
+                                        const Color(0xFF050F0E),
+                                      ],
+                                      stops: const [0.0, 0.7, 1.0],
+                                    ),
+                                  ),
                                 ),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.centerLeft,
+                                      end: Alignment.centerRight,
+                                      colors: [
+                                        Colors.black.withOpacity(0.5),
+                                        Colors.transparent,
+                                        Colors.transparent,
+                                        Colors.black.withOpacity(0.5),
+                                      ],
+                                      stops: const [0.0, 0.2, 0.8, 1.0],
+                                    ),
+                                  ),
+                                ),
+                                Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const SizedBox(height: 20),
+                                      _buildEyeLogo(isMobile),
+                                      SizedBox(height: isMobile ? 20 : 28),
+                                      _buildSiteName(isMobile, isTablet),
+                                      SizedBox(height: isMobile ? 8 : 12),
+                                      _buildHeadline(isMobile, isTablet),
+                                      SizedBox(height: isMobile ? 10 : 16),
+                                      _buildDescription(
+                                        isMobile,
+                                        isTablet,
+                                        size,
+                                      ),
+                                      SizedBox(height: isMobile ? 24 : 36),
+                                      _buildScanInput(isMobile, isTablet, size),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ] else ...[
+                    // ── Hero with results ────────────────────
+                    Stack(
+                      children: [
+                        Positioned.fill(
+                          child: _buildBackgroundPlaceholder(size),
+                        ),
+                        Positioned.fill(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.black.withOpacity(0.25),
+                                  Colors.black.withOpacity(0.60),
+                                  const Color(0xFF050F0E),
+                                ],
+                                stops: const [0.0, 0.7, 1.0],
                               ),
                             ),
-                            Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.centerLeft,
-                                  end: Alignment.centerRight,
-                                  colors: [
-                                    Colors.black.withOpacity(0.5),
-                                    Colors.transparent,
-                                    Colors.transparent,
-                                    Colors.black.withOpacity(0.5),
-                                  ],
-                                  stops: const [0.0, 0.2, 0.8, 1.0],
-                                ),
+                          ),
+                        ),
+                        Positioned.fill(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.centerLeft,
+                                end: Alignment.centerRight,
+                                colors: [
+                                  Colors.black.withOpacity(0.5),
+                                  Colors.transparent,
+                                  Colors.transparent,
+                                  Colors.black.withOpacity(0.5),
+                                ],
+                                stops: const [0.0, 0.2, 0.8, 1.0],
                               ),
                             ),
-                            Center(
+                          ),
+                        ),
+                        SafeArea(
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 40),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -1112,111 +1182,44 @@ class _LandingPageState extends State<LandingPage>
                                   _buildDescription(isMobile, isTablet, size),
                                   SizedBox(height: isMobile ? 24 : 36),
                                   _buildScanInput(isMobile, isTablet, size),
+                                  if (_scanResult != null) ...[
+                                    SizedBox(height: isMobile ? 40 : 60),
+                                    RepaintBoundary(
+                                      child: _buildResultsSection(
+                                        _scanResult!,
+                                        isMobile,
+                                        isTablet,
+                                        size,
+                                      ),
+                                    ),
+                                  ],
+                                  if (_scanError != null) ...[
+                                    SizedBox(height: isMobile ? 40 : 60),
+                                    RepaintBoundary(
+                                      child: _buildErrorSection(
+                                        _scanError!,
+                                        isMobile,
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ] else ...[
-                // ── Hero with results ────────────────────
-                Stack(
-                  children: [
-                    Positioned.fill(child: _buildBackgroundPlaceholder(size)),
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.black.withOpacity(0.25),
-                              Colors.black.withOpacity(0.60),
-                              const Color(0xFF050F0E),
-                            ],
-                            stops: const [0.0, 0.7, 1.0],
                           ),
                         ),
-                      ),
-                    ),
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                            colors: [
-                              Colors.black.withOpacity(0.5),
-                              Colors.transparent,
-                              Colors.transparent,
-                              Colors.black.withOpacity(0.5),
-                            ],
-                            stops: const [0.0, 0.2, 0.8, 1.0],
-                          ),
-                        ),
-                      ),
-                    ),
-                    SafeArea(
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 40),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const SizedBox(height: 20),
-                              _buildEyeLogo(isMobile),
-                              SizedBox(height: isMobile ? 20 : 28),
-                              _buildSiteName(isMobile, isTablet),
-                              SizedBox(height: isMobile ? 8 : 12),
-                              _buildHeadline(isMobile, isTablet),
-                              SizedBox(height: isMobile ? 10 : 16),
-                              _buildDescription(isMobile, isTablet, size),
-                              SizedBox(height: isMobile ? 24 : 36),
-                              _buildScanInput(isMobile, isTablet, size),
-                              if (_scanResult != null) ...[
-                                SizedBox(height: isMobile ? 40 : 60),
-                                RepaintBoundary(
-                                  child: _buildResultsSection(
-                                    _scanResult!,
-                                    isMobile,
-                                    isTablet,
-                                    size,
-                                  ),
-                                ),
-                              ],
-                              if (_scanError != null) ...[
-                                SizedBox(height: isMobile ? 40 : 60),
-                                RepaintBoundary(
-                                  child: _buildErrorSection(
-                                    _scanError!,
-                                    isMobile,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
+                      ],
                     ),
                   ],
-                ),
-              ],
 
-              // ── Features Section ──────────────────────────────────────
-              _buildFeaturesSection(isMobile, isTablet, size),
+                  // ── Features Section ──────────────────────────────────────
+                  _buildFeaturesSection(isMobile, isTablet, size),
 
-              // ── Team Section ──────────────────────────────────────────
-              _buildTeamSection(isMobile, isTablet, size),
-
-              // ── Footer Section ────────────────────────────────────────
-              _buildFooter(isMobile, isTablet),
-            ],
+                  // ── Team Section ──────────────────────────────────────────
+                  _buildTeamSection(isMobile, isTablet, size),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
           if (_isScanning &&
               _scanMinimized &&
               _scanProgress != null &&
@@ -3661,284 +3664,6 @@ class _LandingPageState extends State<LandingPage>
       isTablet: isTablet,
     );
   }
-
-  // ── Footer Section ────────────────────────────────────────────────────────
-  Widget _buildFooter(bool isMobile, bool isTablet) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 24 : (isTablet ? 40 : 80),
-        vertical: isMobile ? 40 : 60,
-      ),
-      decoration: BoxDecoration(
-        color: const Color(0xFF020505),
-        border: Border(
-          top: BorderSide(
-            color: const Color(0xFF4ECDC4).withOpacity(0.15),
-            width: 1,
-          ),
-        ),
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200),
-          child: Column(
-            children: [
-              if (isMobile) ...[
-                _buildFooterBrandContent(isMobile),
-                const SizedBox(height: 40),
-                _buildFooterLinks(isMobile),
-              ] else
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: _buildFooterBrandContent(isMobile),
-                    ),
-                    Expanded(flex: 3, child: _buildFooterLinks(isMobile)),
-                  ],
-                ),
-              SizedBox(height: isMobile ? 40 : 60),
-              Container(
-                width: double.infinity,
-                height: 1,
-                color: const Color(0xFFBFC1CC).withOpacity(0.1),
-              ),
-              SizedBox(height: isMobile ? 20 : 30),
-              isMobile
-                  ? Column(
-                      children: [
-                        Text(
-                          '© ${DateTime.now().year} URLens. All rights reserved.',
-                          style: TextStyle(
-                            color: const Color(0xFFBFC1CC).withOpacity(0.5),
-                            fontSize: 12,
-                            letterSpacing: 0.3,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
-                            _HoverIcon(icon: Icons.facebook_rounded),
-                            SizedBox(width: 16),
-                            _HoverIcon(icon: Icons.link_rounded),
-                            SizedBox(width: 16),
-                            _HoverIcon(icon: Icons.flutter_dash_rounded),
-                          ],
-                        ),
-                      ],
-                    )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          '© ${DateTime.now().year} URLens. All rights reserved.',
-                          style: TextStyle(
-                            color: const Color(0xFFBFC1CC).withOpacity(0.5),
-                            fontSize: 12,
-                            letterSpacing: 0.3,
-                          ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: const [
-                            _HoverIcon(icon: Icons.facebook_rounded),
-                            SizedBox(width: 16),
-                            _HoverIcon(icon: Icons.link_rounded),
-                            SizedBox(width: 16),
-                            _HoverIcon(icon: Icons.flutter_dash_rounded),
-                          ],
-                        ),
-                      ],
-                    ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFooterBrandContent(bool isMobile) {
-    return Column(
-      crossAxisAlignment: isMobile
-          ? CrossAxisAlignment.center
-          : CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: const [
-            Icon(
-              Icons.remove_red_eye_rounded,
-              color: Color(0xFF4ECDC4),
-              size: 28,
-            ),
-            SizedBox(width: 12),
-            Text(
-              'URLens',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.5,
-                color: Colors.white,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 20),
-        Text(
-          'Empowering users with AI-driven insights to navigate the web safely and securely. Your first line of defense against online threats.',
-          style: TextStyle(
-            color: const Color(0xFFBFC1CC).withOpacity(0.6),
-            fontSize: 13,
-            height: 1.6,
-            letterSpacing: 0.3,
-          ),
-          textAlign: isMobile ? TextAlign.center : TextAlign.left,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFooterLinks(bool isMobile) {
-    return Row(
-      mainAxisAlignment: isMobile
-          ? MainAxisAlignment.spaceAround
-          : MainAxisAlignment.end,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildFooterLinkColumn('Quick Links', const [
-          'Home',
-          'Features',
-          'Team',
-          'Scan',
-        ], isMobile),
-        SizedBox(width: isMobile ? 0 : 80),
-        _buildFooterLinkColumn('Legal', const [
-          'Privacy Policy',
-          'Terms of Service',
-          'Cookie Policy',
-        ], isMobile),
-        if (!isMobile) ...[
-          const SizedBox(width: 80),
-          _buildFooterLinkColumn('Contact', const [
-            'Support',
-            'Partnerships',
-            'Media',
-          ], isMobile),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildFooterLinkColumn(
-    String title,
-    List<String> links,
-    bool isMobile,
-  ) {
-    return Column(
-      crossAxisAlignment: isMobile
-          ? CrossAxisAlignment.center
-          : CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
-          ),
-        ),
-        const SizedBox(height: 20),
-        ...links.map(
-          (link) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _HoverText(text: link),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ── Hover Text Widget ────────────────────────────────────────────────────────
-class _HoverText extends StatefulWidget {
-  final String text;
-  const _HoverText({required this.text});
-
-  @override
-  State<_HoverText> createState() => _HoverTextState();
-}
-
-class _HoverTextState extends State<_HoverText> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      cursor: SystemMouseCursors.click,
-      child: AnimatedDefaultTextStyle(
-        duration: const Duration(milliseconds: 200),
-        style: TextStyle(
-          color: _isHovered
-              ? const Color(0xFF4ECDC4)
-              : const Color(0xFFBFC1CC).withOpacity(0.6),
-          fontSize: 13,
-          letterSpacing: 0.3,
-        ),
-        child: Text(widget.text),
-      ),
-    );
-  }
-}
-
-// ── Hover Icon Widget ────────────────────────────────────────────────────────
-class _HoverIcon extends StatefulWidget {
-  final IconData icon;
-  const _HoverIcon({required this.icon});
-
-  @override
-  State<_HoverIcon> createState() => _HoverIconState();
-}
-
-class _HoverIconState extends State<_HoverIcon> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      cursor: SystemMouseCursors.click,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: _isHovered
-              ? const Color(0xFF4ECDC4).withOpacity(0.15)
-              : const Color(0xFFBFC1CC).withOpacity(0.05),
-          border: Border.all(
-            color: _isHovered
-                ? const Color(0xFF4ECDC4).withOpacity(0.3)
-                : const Color(0xFFBFC1CC).withOpacity(0.1),
-          ),
-        ),
-        child: Icon(
-          widget.icon,
-          color: _isHovered
-              ? const Color(0xFF4ECDC4)
-              : const Color(0xFFBFC1CC).withOpacity(0.7),
-          size: 18,
-        ),
-      ),
-    );
-  }
 }
 
 // ── Pokemon Style Team Card ──────────────────────────────────────────────────
@@ -4506,9 +4231,7 @@ class _ScanMiniBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFF080F17).withOpacity(0.96),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: const Color(0xFF4ECDC4).withOpacity(0.28),
-          ),
+          border: Border.all(color: const Color(0xFF4ECDC4).withOpacity(0.28)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.45),
@@ -4708,253 +4431,262 @@ class _ScanningDialogState extends State<_ScanningDialog>
         ),
         child: SingleChildScrollView(
           child: ValueListenableBuilder<double>(
-          valueListenable: widget.progressNotifier,
-          builder: (context, rawProgress, _) {
-            final progress = rawProgress.clamp(0.0, 1.0);
-            final doneCount = progress >= 0.999
-                ? _checkItems.length
-                : (progress * _checkItems.length)
-                      .floor()
-                      .clamp(0, _checkItems.length - 1);
-            final activeIndex = progress >= 0.999 ? -1 : doneCount;
-            final percent = progress * 100;
+            valueListenable: widget.progressNotifier,
+            builder: (context, rawProgress, _) {
+              final progress = rawProgress.clamp(0.0, 1.0);
+              final doneCount = progress >= 0.999
+                  ? _checkItems.length
+                  : (progress * _checkItems.length).floor().clamp(
+                      0,
+                      _checkItems.length - 1,
+                    );
+              final activeIndex = progress >= 0.999 ? -1 : doneCount;
+              final percent = progress * 100;
 
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // ── Header ────────────────────────────────────────────────
-                Row(
-                  children: [
-                    AnimatedBuilder(
-                      animation: _pulseController,
-                      builder: (_, __) => Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0xFF4ECDC4),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(
-                                0xFF4ECDC4,
-                              ).withOpacity(0.3 + 0.4 * _pulseController.value),
-                              blurRadius: 10 + 8 * _pulseController.value,
-                              spreadRadius: 1,
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ── Header ────────────────────────────────────────────────
+                  Row(
+                    children: [
+                      AnimatedBuilder(
+                        animation: _pulseController,
+                        builder: (_, __) => Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color(0xFF4ECDC4),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF4ECDC4).withOpacity(
+                                  0.3 + 0.4 * _pulseController.value,
+                                ),
+                                blurRadius: 10 + 8 * _pulseController.value,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      const Text(
+                        'SCANNING URL',
+                        style: TextStyle(
+                          color: Color(0xFFE6E8F0),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 2.5,
+                        ),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        onPressed: widget.onMinimize,
+                        tooltip: 'Minimize and keep browsing',
+                        icon: const Icon(Icons.horizontal_rule_rounded),
+                        color: const Color(0xFFBFC1CC),
+                      ),
+                      IconButton(
+                        onPressed: widget.onCancel,
+                        tooltip: 'Cancel scan',
+                        icon: const Icon(Icons.close_rounded),
+                        color: const Color(0xFFBFC1CC),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // ── Progress Bar ──────────────────────────────────────────
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(100),
+                        child: Stack(
+                          children: [
+                            // Track
+                            Container(
+                              height: 5,
+                              width: double.infinity,
+                              color: const Color(0xFF4ECDC4).withOpacity(0.12),
+                            ),
+                            // Fill
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                return AnimatedContainer(
+                                  duration: const Duration(milliseconds: 280),
+                                  curve: Curves.easeOut,
+                                  height: 5,
+                                  width: constraints.maxWidth * progress,
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        const Color(
+                                          0xFF4ECDC4,
+                                        ).withOpacity(0.6),
+                                        const Color(0xFF4ECDC4),
+                                        Colors.white.withOpacity(0.6),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                            // Pulse effect overlay
+                            AnimatedBuilder(
+                              animation: _pulseController,
+                              builder: (context, child) {
+                                return Positioned.fill(
+                                  child: FractionallySizedBox(
+                                    alignment: Alignment.centerLeft,
+                                    widthFactor: progress,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            Colors.transparent,
+                                            Colors.white.withOpacity(
+                                              0.1 * _pulseController.value,
+                                            ),
+                                            Colors.transparent,
+                                          ],
+                                          stops: const [0.0, 0.5, 1.0],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ],
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    const Text(
-                      'SCANNING URL',
-                      style: TextStyle(
-                        color: Color(0xFFE6E8F0),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 2.5,
-                      ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: widget.onMinimize,
-                      tooltip: 'Minimize and keep browsing',
-                      icon: const Icon(Icons.horizontal_rule_rounded),
-                      color: const Color(0xFFBFC1CC),
-                    ),
-                    IconButton(
-                      onPressed: widget.onCancel,
-                      tooltip: 'Cancel scan',
-                      icon: const Icon(Icons.close_rounded),
-                      color: const Color(0xFFBFC1CC),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 24),
-
-                // ── Progress Bar ──────────────────────────────────────────
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(100),
-                      child: Stack(
-                        children: [
-                          // Track
-                          Container(
-                            height: 5,
-                            width: double.infinity,
-                            color: const Color(0xFF4ECDC4).withOpacity(0.12),
-                          ),
-                          // Fill
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              return AnimatedContainer(
-                                duration: const Duration(milliseconds: 280),
-                                curve: Curves.easeOut,
-                                height: 5,
-                                width: constraints.maxWidth * progress,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      const Color(0xFF4ECDC4).withOpacity(0.6),
-                                      const Color(0xFF4ECDC4),
-                                      Colors.white.withOpacity(0.6),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                          // Pulse effect overlay
-                          AnimatedBuilder(
-                            animation: _pulseController,
-                            builder: (context, child) {
-                              return Positioned.fill(
-                                child: FractionallySizedBox(
-                                  alignment: Alignment.centerLeft,
-                                  widthFactor: progress,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          Colors.transparent,
-                                          Colors.white.withOpacity(
-                                            0.1 * _pulseController.value,
-                                          ),
-                                          Colors.transparent,
-                                        ],
-                                        stops: const [0.0, 0.5, 1.0],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${percent.toStringAsFixed(percent >= 100 ? 0 : 1)}%',
-                      style: TextStyle(
-                        color: const Color(0xFF4ECDC4).withOpacity(0.7),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      'WHAT\'S HAPPENING',
-                      style: TextStyle(
-                        color: const Color(0xFFBFC1CC).withOpacity(0.45),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    for (var i = 0; i < _activityLog.length; i++)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 3),
-                        child: Text(
-                          _activityLog[i],
-                          style: TextStyle(
-                            color: const Color(0xFFBFC1CC).withOpacity(
-                              i == _activityLog.length - 1 ? 0.72 : 0.38,
-                            ),
-                            fontSize: 12,
-                            height: 1.35,
-                            fontWeight: i == _activityLog.length - 1
-                                ? FontWeight.w500
-                                : FontWeight.w400,
-                          ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${percent.toStringAsFixed(percent >= 100 ? 0 : 1)}%',
+                        style: TextStyle(
+                          color: const Color(0xFF4ECDC4).withOpacity(0.7),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1,
                         ),
                       ),
-                  ],
-                ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'WHAT\'S HAPPENING',
+                        style: TextStyle(
+                          color: const Color(0xFFBFC1CC).withOpacity(0.45),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      for (var i = 0; i < _activityLog.length; i++)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 3),
+                          child: Text(
+                            _activityLog[i],
+                            style: TextStyle(
+                              color: const Color(0xFFBFC1CC).withOpacity(
+                                i == _activityLog.length - 1 ? 0.72 : 0.38,
+                              ),
+                              fontSize: 12,
+                              height: 1.35,
+                              fontWeight: i == _activityLog.length - 1
+                                  ? FontWeight.w500
+                                  : FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
 
-                const SizedBox(height: 24),
+                  const SizedBox(height: 24),
 
-                // ── Step List ─────────────────────────────────────────────
-                ...List.generate(_checkItems.length, (i) {
-                  final (icon, label) = _checkItems[i];
-                  final done = i < doneCount;
-                  final active = i == activeIndex;
-                  final highlighted = done || active;
-                  return AnimatedOpacity(
-                    duration: const Duration(milliseconds: 400),
-                    opacity: highlighted ? 1.0 : 0.28,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Row(
-                        children: [
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: highlighted
-                                  ? const Color(0xFF4ECDC4).withOpacity(0.15)
-                                  : const Color(0xFF4ECDC4).withOpacity(0.04),
-                              border: Border.all(
+                  // ── Step List ─────────────────────────────────────────────
+                  ...List.generate(_checkItems.length, (i) {
+                    final (icon, label) = _checkItems[i];
+                    final done = i < doneCount;
+                    final active = i == activeIndex;
+                    final highlighted = done || active;
+                    return AnimatedOpacity(
+                      duration: const Duration(milliseconds: 400),
+                      opacity: highlighted ? 1.0 : 0.28,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Row(
+                          children: [
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
                                 color: highlighted
-                                    ? const Color(0xFF4ECDC4).withOpacity(0.5)
-                                    : const Color(0xFF4ECDC4).withOpacity(0.1),
-                                width: 1,
+                                    ? const Color(0xFF4ECDC4).withOpacity(0.15)
+                                    : const Color(0xFF4ECDC4).withOpacity(0.04),
+                                border: Border.all(
+                                  color: highlighted
+                                      ? const Color(0xFF4ECDC4).withOpacity(0.5)
+                                      : const Color(
+                                          0xFF4ECDC4,
+                                        ).withOpacity(0.1),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Icon(
+                                done ? Icons.check_rounded : icon,
+                                color: done || active
+                                    ? const Color(0xFF4ECDC4)
+                                    : const Color(0xFFBFC1CC).withOpacity(0.4),
+                                size: 14,
                               ),
                             ),
-                            child: Icon(
-                              done ? Icons.check_rounded : icon,
-                              color: done || active
-                                  ? const Color(0xFF4ECDC4)
-                                  : const Color(0xFFBFC1CC).withOpacity(0.4),
-                              size: 14,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  label,
-                                  style: TextStyle(
-                                    color: done || active
-                                        ? const Color(0xFFE6E8F0)
-                                        : const Color(0xFFBFC1CC).withOpacity(0.4),
-                                    fontSize: 13,
-                                    fontWeight: done || active
-                                        ? FontWeight.w500
-                                        : FontWeight.w400,
-                                    letterSpacing: 0.2,
-                                  ),
-                                ),
-                                if (active)
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
                                   Text(
-                                    'Working…',
+                                    label,
                                     style: TextStyle(
-                                      color: const Color(0xFFBFC1CC).withOpacity(0.5),
-                                      fontSize: 11,
-                                      height: 1.3,
+                                      color: done || active
+                                          ? const Color(0xFFE6E8F0)
+                                          : const Color(
+                                              0xFFBFC1CC,
+                                            ).withOpacity(0.4),
+                                      fontSize: 13,
+                                      fontWeight: done || active
+                                          ? FontWeight.w500
+                                          : FontWeight.w400,
+                                      letterSpacing: 0.2,
                                     ),
                                   ),
-                              ],
+                                  if (active)
+                                    Text(
+                                      'Working…',
+                                      style: TextStyle(
+                                        color: const Color(
+                                          0xFFBFC1CC,
+                                        ).withOpacity(0.5),
+                                        fontSize: 11,
+                                        height: 1.3,
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                }),
-              ],
-            );
-          },
+                    );
+                  }),
+                ],
+              );
+            },
           ),
         ),
       ),
